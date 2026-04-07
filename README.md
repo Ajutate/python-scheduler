@@ -116,7 +116,29 @@ uv run python main.py
 # Docs: http://localhost:8000/docs
 ```
 
-The scheduler runs the pipeline automatically at the configured interval.
+### 4. Run the Schedulers
+
+Each scheduler runs independently as a long-lived process. Open a separate terminal for each.
+
+**Alloter** — fetches records from the external API and assigns them to agents:
+
+```bash
+python run_alloter.py
+```
+
+**Agent 1** — processes assigned records and pushes responses (agent `a1`):
+
+```bash
+python run_agent1.py
+```
+
+**Agent 2** — processes assigned records and pushes responses (agent `a2`):
+
+```bash
+python run_agent2.py
+```
+
+Each process runs its cron job on the schedule configured in `.env` and shuts down cleanly on `Ctrl+C`.
 
 ## API Endpoints
 

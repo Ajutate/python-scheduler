@@ -5,6 +5,7 @@ to the MCP server and discover tools dynamically.
 """
 
 import logging
+import os
 import sys
 from pathlib import Path
 
@@ -26,6 +27,7 @@ def get_mcp_client_config() -> dict:
             "command": sys.executable,
             "args": [_MCP_TOOLS_SCRIPT],
             "transport": "stdio",
+            "env": os.environ.copy(),
         }
     }
 

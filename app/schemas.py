@@ -1,51 +1,17 @@
-from pydantic import BaseModel, Field
+from pydantic import BaseModel
 from typing import Optional
-from datetime import datetime
-
-
-# --- HL Query Schemas ---
-
-class HLQueryBase(BaseModel):
-    external_id: str
-    account_number: str
-    mobile_number: Optional[str] = None
-    case_number: str
-    email_body: str
-
-
-class HLQueryResponse(HLQueryBase):
-    id: int
-    status: str
-    agent_response: Optional[str] = None
-    error_message: Optional[str] = None
-    batch_id: str
-    created_at: datetime
-    updated_at: datetime
-
-    model_config = {"from_attributes": True}
-
-
-class AuditLogResponse(BaseModel):
-    id: int
-    hl_query_id: int
-    action: str
-    old_status: Optional[str] = None
-    new_status: Optional[str] = None
-    details: Optional[str] = None
-    timestamp: datetime
-
-    model_config = {"from_attributes": True}
 
 
 # --- External API Schemas ---
 
 class ExternalHLRecord(BaseModel):
     """Schema for a single record returned by the external HL bulk API."""
-    id: str
-    account_number: str
-    mobile_number: Optional[str] = None
-    case_number: str
-    email_body: str
+    id: str                          # maps from "Id"
+    account_number: str              # maps from "HDFC_DASH_File_Number__r.Name"
+    mobile_number: Optional[str] = None  # maps from "Account.PersonMobilePhone"
+    case_number: str                 # maps from "CaseNumber"
+    email_body: str                  # maps from "Description"
+    no_of_interactions: Optional[int] = None  # maps from "No_of_Interaction__c"
     raw_data: Optional[dict] = None
 
 
@@ -56,61 +22,14 @@ class ExternalBulkResponse(BaseModel):
     has_more: bool
 
 
-class AgentProcessingRequest(BaseModel):
-    account_number: str
-    mobile_number: Optional[str] = None
-    email_body: str
-
-
-class AgentProcessingResponse(BaseModel):
-    result: str
-    tool_calls: Optional[list[dict]] = None
-
-
 class ResponsePushPayload(BaseModel):
-    external_id: str
-    case_number: str
-    account_number: str
-    agent_response: str
+    """Payload shape expected by the external push API (PATCH)."""
+    AgentAssistStatus_c: str                     # "valid" | "invalid"
+    AgentAssistResponse__c: Optional[str] = None # agent response text
+    AgentAssistFlag__c: str                      # "C" (completed) | "F" (failed)
 
 
-class SchedulerConfigUpdate(BaseModel):
-    interval_seconds: int = Field(gt=0, le=86400)
-
-
-class BulkProcessStatus(BaseModel):
-    total_pending: int
-    total_processing: int
-    total_completed: int
-    total_failed: int
-    scheduler_running: bool
-    interval_seconds: int
-
-
-# --- Bulk Query Report / Audit Schemas ---
-
-class BulkQueryReportResponse(BaseModel):
-    batch_id: str
-    number_of_records: int
-    processed_records: int
-    success_count: int
-    failed_count: int
-    failed_reason: Optional[str] = None
-    request_timestamp: datetime
-    response_timestamp: Optional[datetime] = None
-    total_processing_time: Optional[str] = None
-
-    model_config = {"from_attributes": True}
-
-
-class BulkQueryAuditResponse(BaseModel):
-    query_id: int
-    batch_id: str
-    case_number: str
-    status: str
-    detected_intent: Optional[str] = None
-    customer_query: Optional[str] = None
-    request_timestamp: datetime
-    response_timestamp: Optional[datetime] = None
-
-    model_config = {"from_attributes": True}
+class BulkPushRequest(BaseModel):
+    """Envelope for the external bulk push API."""
+    allOrNone: bool = False
+    records: list[ResponsePushPayload]
